@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>夢想飲料店創業模擬器｜3D空間配置 × 菜單設計</title>
+  <title>夢想飲料店創業模擬器｜店面格局 × 3D空間配置 × 菜單設計</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <style>
@@ -18,31 +18,38 @@
 
     /* ================= 3D 等角透視空間引擎 ================= */
     .iso-viewport {
-      perspective: 1400px;
+      perspective: 1450px;
       background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1ebe1 65%, #e3d8c8 100%);
       overflow: hidden;
       user-select: none;
     }
     .iso-scene {
       transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s ease, height 0.3s ease;
       position: relative;
-      width: 576px;
-      height: 480px;
-      margin: 40px auto;
+      margin: 42px auto;
     }
     .iso-scene.is-2d {
-      transform: rotateX(0deg) rotateZ(0deg) scale(0.95) !important;
-      margin: 12px auto;
+      transform: rotateX(0deg) rotateZ(0deg) scale(0.92) !important;
+      margin: 14px auto;
     }
+
+    /* 地板基底（支援長方形、正方形、圓形） */
     .iso-floor-base {
       position: absolute;
       inset: 0;
       transform-style: preserve-3d;
       background: #e7dac8;
       box-shadow: 0 36px 55px -12px rgba(44, 34, 30, 0.32);
+      transition: border-radius 0.35s ease;
     }
-    /* 地板3D厚度側面 */
+    .iso-floor-base.shape-circle {
+      border-radius: 9999px;
+      border: 8px solid #8c5832;
+      box-shadow: 0 22px 0 #634932, 0 42px 60px rgba(44, 34, 30, 0.38);
+    }
+
+    /* 方形/長方形地板3D厚度側面 */
     .iso-floor-front-edge {
       position: absolute;
       left: 0;
@@ -63,6 +70,11 @@
       transform-origin: left center;
       transform: rotateY(90deg);
     }
+    .iso-floor-base.shape-circle .iso-floor-front-edge,
+    .iso-floor-base.shape-circle .iso-floor-side-edge,
+    .iso-floor-base.shape-circle .iso-wall-back,
+    .iso-floor-base.shape-circle .iso-wall-right,
+    .iso-floor-base.shape-circle .iso-counter-3d,
     .iso-scene.is-2d .iso-floor-front-edge,
     .iso-scene.is-2d .iso-floor-side-edge,
     .iso-scene.is-2d .iso-wall-back,
@@ -87,7 +99,7 @@
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 0 28px;
+      padding: 0 24px;
     }
     .iso-wall-right {
       position: absolute;
@@ -106,8 +118,8 @@
     .iso-counter-3d {
       position: absolute;
       bottom: 6px;
-      left: 12px;
-      width: 552px;
+      left: 3%;
+      width: 94%;
       height: 44px;
       background: repeating-linear-gradient(90deg, #8c5832 0px, #8c5832 26px, #734524 26px, #734524 28px);
       border-top: 5px solid #d9b99b;
@@ -119,8 +131,9 @@
     .iso-signboard-3d {
       position: absolute;
       bottom: 48px;
-      left: 138px;
-      width: 300px;
+      left: 50%;
+      margin-left: -140px;
+      width: 280px;
       height: 36px;
       background: #231915;
       color: #f5c96b;
@@ -138,20 +151,20 @@
       pointer-events: none;
     }
 
-    /* 6x5 網格與立體方塊 */
+    /* 網格與立體方塊 */
     .grid-cell {
       position: relative;
       transform-style: preserve-3d;
       transition: background-color 0.2s ease;
     }
-    .grid-cell:hover {
-      background-color: rgba(217, 119, 6, 0.18) !important;
+    .grid-cell.valid-cell:hover {
+      background-color: rgba(217, 119, 6, 0.2) !important;
     }
 
     /* 3D 設備立方體 */
     .cube-3d {
       position: absolute;
-      inset: 10px;
+      inset: 9px;
       transform-style: preserve-3d;
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
@@ -255,14 +268,14 @@
               title="點擊修改您的飲料店品牌名稱" />
             <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">3D 創業規劃版</span>
           </div>
-          <p class="text-xs text-amber-200/70 mt-0.5">點擊店名可隨時修改 • 規劃 3D 空間動線與專屬飲品菜單</p>
+          <p class="text-xs text-amber-200/70 mt-0.5">先選店面格局形狀 • 配置 3D 設備 • 設計專屬飲品菜單</p>
         </div>
       </div>
 
       <!-- 三階段切換標籤 -->
       <nav class="flex items-center bg-black/35 p-1 rounded-xl border border-amber-800/40">
         <button id="tab-step-1" onclick="switchStep(1)" class="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-1.5 bg-amber-500 text-stone-950 shadow">
-          <span>🧊</span> 1. 3D店面設備配置
+          <span>🏛️</span> 1. 選店型與3D設備
         </button>
         <button id="tab-step-2" onclick="switchStep(2)" class="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-1.5 text-amber-200/80 hover:text-white">
           <span>🍹</span> 2. 挑選與研發菜單
@@ -272,7 +285,7 @@
         </button>
       </nav>
 
-      <!-- 預算與進度摘要 -->
+      <!-- 預算摘要 -->
       <div class="flex items-center gap-4 text-sm">
         <div class="bg-amber-950/60 border border-amber-700/40 px-3 py-1.5 rounded-xl">
           <span class="text-amber-300/70 text-xs block">設備剩餘預算 (總額 $300,000)</span>
@@ -285,17 +298,49 @@
   <!-- 主內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-    <!-- ==================== 第一步：3D店面空間與設備配置 ==================== -->
+    <!-- ==================== 第一步：店面形狀選擇與 3D 設備配置 ==================== -->
     <section id="step-1" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- 左側：設備採購清單 -->
-      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-stone-200 p-4 flex flex-col max-h-[780px]">
-        <div class="flex items-center justify-between mb-3 pb-2 border-b border-stone-100">
+      <!-- 左側：店面格局選擇 + 設備採購清單 -->
+      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-stone-200 p-4 flex flex-col max-h-[820px]">
+
+        <!-- 步驟 1A：店面形狀選擇卡片 -->
+        <div class="mb-3 pb-3 border-b border-stone-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-sm text-stone-800">🏛️ 步驟 1A：選擇店面格局形狀</span>
+            <span id="shape-badge" class="text-[11px] bg-amber-100 text-amber-900 font-black px-2 py-0.5 rounded-full">長方形 (6×5)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="shape-btn-rectangle" onclick="changeShopShape('rectangle')"
+              class="p-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 flex flex-col items-center gap-1 transition shadow-sm">
+              <div class="w-8 h-5 border-2 border-current rounded-sm bg-amber-200/60"></div>
+              <span class="text-xs font-black">長方形</span>
+              <span class="text-[10px] text-stone-500">經典深長型</span>
+            </button>
+
+            <button id="shape-btn-square" onclick="changeShopShape('square')"
+              class="p-2 rounded-xl border-2 border-stone-200 hover:border-amber-300 bg-white text-stone-700 flex flex-col items-center gap-1 transition">
+              <div class="w-6 h-6 border-2 border-current rounded-sm bg-stone-100"></div>
+              <span class="text-xs font-black">正方形</span>
+              <span class="text-[10px] text-stone-500">方正集中型</span>
+            </button>
+
+            <button id="shape-btn-circle" onclick="changeShopShape('circle')"
+              class="p-2 rounded-xl border-2 border-stone-200 hover:border-amber-300 bg-white text-stone-700 flex flex-col items-center gap-1 transition">
+              <div class="w-6 h-6 border-2 border-current rounded-full bg-stone-100"></div>
+              <span class="text-xs font-black">圓形</span>
+              <span class="text-[10px] text-stone-500">環形中島型</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 步驟 1B：設備採購清單 -->
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="font-black text-lg text-stone-800">🛠️ 吧台設備採購庫</h2>
-            <p class="text-xs text-stone-500">先點選設備，再點擊右側 3D 地板放置（或直接拖曳）</p>
+            <h2 class="font-black text-sm text-stone-800">🛠️ 步驟 1B：吧台設備採購庫</h2>
+            <p class="text-[11px] text-stone-500">點選設備再點擊右側地板（或直接拖曳）</p>
           </div>
           <button onclick="applyRecommendedLayout()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1.5 rounded-lg transition">
-            ✨ 顧問推薦配置
+            ✨ 推薦配置
           </button>
         </div>
 
@@ -305,7 +350,7 @@
 
         <div class="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
           <button onclick="clearFloorPlan()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg font-bold transition">
-            🗑️ 清空全部設備
+            🗑️ 清空設備
           </button>
           <button onclick="switchStep(2)" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow transition">
             下一步：設計菜單 →
@@ -343,18 +388,15 @@
         </div>
 
         <!-- 3D 空間舞台 -->
-        <div class="iso-viewport rounded-2xl border-2 border-stone-300/80 shadow-inner relative min-h-[530px] flex items-center justify-center">
+        <div class="iso-viewport rounded-2xl border-2 border-stone-300/80 shadow-inner relative min-h-[550px] flex items-center justify-center">
           <!-- 圖例提示 -->
-          <div class="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-xl border border-stone-200 text-xs space-y-1 shadow-sm">
-            <div class="font-black text-stone-800">空間分區說明：</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block"></span> 前排：點餐/取餐吧台區</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-200 border border-sky-400 inline-block"></span> 右側：給排水管線區</div>
-            <div class="text-stone-500 pt-0.5">💡 點擊已放設備可「旋轉朝向」，雙擊可拆除退費</div>
+          <div id="zone-legend" class="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-xl border border-stone-200 text-xs space-y-1 shadow-sm">
+            <!-- JS 依據店型動態顯示分區說明 -->
           </div>
 
           <!-- 3D 場景本體 -->
-          <div id="iso-scene" class="iso-scene" style="transform: rotateX(54deg) rotateZ(-28deg);">
-            <div class="iso-floor-base">
+          <div id="iso-scene" class="iso-scene" style="width:552px; height:460px; transform: rotateX(54deg) rotateZ(-28deg);">
+            <div id="iso-floor-base" class="iso-floor-base">
               <!-- 後牆與裝飾看板 -->
               <div class="iso-wall-back">
                 <div class="bg-stone-800 text-amber-300 px-4 py-1.5 rounded text-xs font-black tracking-widest border border-amber-500/40 shadow">
@@ -373,9 +415,9 @@
               <div class="iso-floor-front-edge"></div>
               <div class="iso-floor-side-edge"></div>
 
-              <!-- 6x5 網格容器 -->
-              <div id="floor-grid" class="grid grid-cols-6 grid-rows-5 w-full h-full relative" style="transform-style: preserve-3d;">
-                <!-- JS 動態生成 30 格 -->
+              <!-- 動態網格容器 -->
+              <div id="floor-grid" class="w-full h-full relative" style="transform-style: preserve-3d;">
+                <!-- JS 動態生成格子 -->
               </div>
 
               <!-- 前場木質點餐櫃檯與發光招牌 -->
@@ -410,7 +452,6 @@
 
     <!-- ==================== 第二步：挑選飲料品項與自創特調 ==================== -->
     <section id="step-2" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- 左側：經典飲品庫挑選與定價 -->
       <div class="lg:col-span-8 space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
@@ -429,7 +470,6 @@
         </div>
       </div>
 
-      <!-- 右側：店長自創特調實驗室 + 前往第三步 -->
       <div class="lg:col-span-4 space-y-4">
         <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-sm border border-amber-200 p-5">
           <h3 class="font-black text-lg text-amber-950 flex items-center gap-1.5 mb-1">
@@ -479,12 +519,9 @@
           </div>
         </div>
 
-        <!-- 設備齊全度快篩與生成成果按鈕 -->
         <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-3">
           <h3 class="font-black text-base text-stone-800">✅ 開店前菜單與設備核對</h3>
-          <div id="menu-equipment-check" class="text-xs space-y-1.5 text-stone-600">
-            <!-- JS 動態提示 -->
-          </div>
+          <div id="menu-equipment-check" class="text-xs space-y-1.5 text-stone-600"></div>
           <div class="pt-2 flex gap-2">
             <button onclick="switchStep(1)" class="w-1/3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-xl text-xs transition">
               ← 調整設備
@@ -499,7 +536,6 @@
 
     <!-- ==================== 第三步：3D開店全景圖 × 精品菜單海報 ==================== -->
     <section id="step-3" class="hidden space-y-5">
-      <!-- 操作工具列 -->
       <div id="step3-toolbar" class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-black text-lg text-stone-800">🎉 您的專屬飲料店籌備成果展示</h2>
@@ -518,20 +554,16 @@
         </div>
       </div>
 
-      <!-- 退出純淨模式的懸浮按鈕 -->
       <button id="exit-poster-btn" onclick="togglePosterMode()" class="hidden fixed top-4 right-4 z-50 bg-amber-500 text-stone-950 font-black px-4 py-2 rounded-full shadow-xl text-xs">
         ✕ 退出純淨預覽
       </button>
 
-      <!-- 雙欄成果展示海報 -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-
-        <!-- 左側：深焙質感門市菜單海報 (5欄) -->
+        <!-- 左側：深焙質感門市菜單海報 -->
         <div class="xl:col-span-5 bg-[#231915] text-amber-50 rounded-3xl p-7 shadow-2xl border-4 border-[#d49b35]/60 flex flex-col justify-between relative overflow-hidden">
           <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
 
           <div>
-            <!-- 海報品牌標頭 -->
             <div class="text-center border-b border-amber-500/30 pb-5 mb-5">
               <div class="text-xs tracking-[0.35em] text-amber-400 font-bold uppercase mb-1">CRAFTED TEA &amp; BOBA</div>
               <h1 id="poster-shop-name" class="font-serif-tc text-3xl font-black text-amber-200 tracking-wider">山嵐手作茶研所</h1>
@@ -540,13 +572,9 @@
               </div>
             </div>
 
-            <!-- 菜單列表 -->
-            <div id="poster-menu-list" class="space-y-3.5">
-              <!-- JS 動態生成精緻菜單項目 -->
-            </div>
+            <div id="poster-menu-list" class="space-y-3.5"></div>
           </div>
 
-          <!-- 海報底部甜度冰塊說明 -->
           <div class="mt-6 pt-4 border-t border-amber-500/30 text-[11px] text-amber-200/75 flex items-center justify-between">
             <div>
               <div class="font-bold text-amber-300">甜度：正常 / 少糖 / 半糖 / 微糖 / 無糖</div>
@@ -558,46 +586,39 @@
           </div>
         </div>
 
-        <!-- 右側：3D 立體開店全景圖與空間藍圖 (7欄) -->
+        <!-- 右側：3D 立體開店全景圖與空間藍圖 -->
         <div class="xl:col-span-7 bg-white rounded-3xl p-6 shadow-2xl border-2 border-stone-200 flex flex-col justify-between">
           <div>
-            <!-- 開店橫幅標題 -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-stone-100">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="bg-rose-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full tracking-wider">GRAND OPENING</span>
                   <h2 id="blueprint-title" class="text-xl font-black text-stone-800">山嵐手作茶研所 — 3D 實體店面空間配置圖</h2>
                 </div>
-                <p class="text-xs text-stone-500 mt-1">3D 等角透視軸測圖 • 完整還原前場點餐櫃檯、水源管線與後場設備動線</p>
+                <p id="blueprint-shape-desc" class="text-xs text-stone-500 mt-1">長方形門市格局 • 3D 等角透視軸測圖</p>
               </div>
               <div class="text-right">
                 <span id="blueprint-grade-badge" class="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1.5 rounded-xl border border-emerald-200">
-                  動線評級：A+ 黃金動線
+                  動線評級：S 級
                 </span>
               </div>
             </div>
 
-            <!-- 3D 門市全景展示視窗 -->
-            <div class="iso-viewport rounded-2xl border border-stone-200 relative h-[430px] flex items-center justify-center overflow-hidden">
-              <!-- 懸浮開幕立體招牌 -->
+            <div class="iso-viewport rounded-2xl border border-stone-200 relative h-[450px] flex items-center justify-center overflow-hidden">
               <div class="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-[#231915] text-amber-300 border-2 border-amber-400 px-5 py-1.5 rounded-full shadow-lg flex items-center gap-2">
                 <span>🎊</span>
                 <span id="panorama-banner-name" class="font-black text-sm tracking-widest">山嵐手作茶研所 • 盛大開幕</span>
                 <span>🎊</span>
               </div>
 
-              <!-- 複製呈現的 3D 場景 -->
-              <div id="final-3d-stage" class="scale-[0.82] origin-center pointer-events-none">
-                <!-- JS 動態注入 3D 場景 -->
-              </div>
+              <div id="final-3d-stage" class="scale-[0.80] origin-center pointer-events-none"></div>
             </div>
           </div>
 
-          <!-- 底部設備與預算數據摘要 -->
           <div class="mt-4 pt-4 border-t border-stone-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/70">
-              <div class="text-[11px] text-stone-500 font-bold">配置設備總數</div>
-              <div id="stat-equip-count" class="text-lg font-black text-stone-800">0 台</div>
+              <div class="text-[11px] text-stone-500 font-bold">店面格局與設備</div>
+              <div id="stat-equip-count" class="text-base font-black text-stone-800">長方形 • 10 台</div>
             </div>
             <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/70">
               <div class="text-[11px] text-stone-500 font-bold">設備採購總額</div>
@@ -613,31 +634,75 @@
             </div>
           </div>
         </div>
-
       </div>
     </section>
 
   </main>
 
   <script>
-    // ==================== 1. 核心資料定義 ====================
+    // ==================== 1. 核心資料與店型定義 ====================
     const INITIAL_BUDGET = 300000;
 
-    // 10款 3D 飲料店設備定義（含3D立方體頂面、正面、側面顏色與高度）
+    // 三種店面格局規格
+    const SHAPE_CONFIGS = {
+      rectangle: {
+        id: 'rectangle',
+        name: '長方形門市',
+        badge: '長方形 (6×5)',
+        rows: 5,
+        cols: 6,
+        width: 552,
+        height: 460,
+        isCircle: false,
+        isValidCell: () => true,
+        isFrontZone: (r, c) => r === 4,
+        isWaterZone: (r, c) => c === 5
+      },
+      square: {
+        id: 'square',
+        name: '正方形門市',
+        badge: '正方形 (5×5)',
+        rows: 5,
+        cols: 5,
+        width: 470,
+        height: 470,
+        isCircle: false,
+        isValidCell: () => true,
+        isFrontZone: (r, c) => r === 4,
+        isWaterZone: (r, c) => c === 4
+      },
+      circle: {
+        id: 'circle',
+        name: '圓形中島門市',
+        badge: '圓形中島 (Ø6)',
+        rows: 6,
+        cols: 6,
+        width: 516,
+        height: 516,
+        isCircle: true,
+        // 6x6 圓形有效範圍（排除四個角落格子）
+        isValidCell: (r, c) => {
+          const distSq = Math.pow(r - 2.5, 2) + Math.pow(c - 2.5, 2);
+          return distSq <= 7.8;
+        },
+        isFrontZone: (r, c) => r >= 4 && c >= 1 && c <= 4,
+        isWaterZone: (r, c) => (r === 2 || r === 3) && (c === 2 || c === 3) // 圓心中央水島區
+      }
+    };
+
     const EQUIPMENT_CATALOG = [
-      { id: 'pos', name: '雙屏 POS 收銀機', price: 28000, icon: '🖥️', desc: '建議放前排櫃檯區，加速點餐結帳', topColor: '#334155', frontColor: '#1e293b', sideColor: '#0f172a', height: 26 },
+      { id: 'pos', name: '雙屏 POS 收銀機', price: 28000, icon: '🖥️', desc: '建議放前場櫃檯區，加速點餐結帳', topColor: '#334155', frontColor: '#1e293b', sideColor: '#0f172a', height: 26 },
       { id: 'brewer', name: '智能萃茶機', price: 42000, icon: '🫖', desc: '高溫高壓現萃茶湯，飲料店核心心臟', topColor: '#d97706', frontColor: '#b45309', sideColor: '#78350f', height: 34 },
-      { id: 'sealer', name: '全自動封口機', price: 18000, icon: '🎛️', desc: '建議放前排取餐口旁，出杯最後一步', topColor: '#e2e8f0', frontColor: '#94a3b8', sideColor: '#64748b', height: 30 },
-      { id: 'ice_maker', name: '商用大型製冰機', price: 48000, icon: '🧊', desc: '強烈建議靠右側水源區，方便進排水', topColor: '#bae6fd', frontColor: '#38bdf8', sideColor: '#0284c7', height: 42 },
+      { id: 'sealer', name: '全自動封口機', price: 18000, icon: '🎛️', desc: '建議放前場取餐口旁，出杯最後一步', topColor: '#e2e8f0', frontColor: '#94a3b8', sideColor: '#64748b', height: 30 },
+      { id: 'ice_maker', name: '商用大型製冰機', price: 48000, icon: '🧊', desc: '強烈建議靠水源管線區，方便進排水', topColor: '#bae6fd', frontColor: '#38bdf8', sideColor: '#0284c7', height: 42 },
       { id: 'fructose', name: '微電腦果糖定量機', price: 15000, icon: '🍯', desc: '建議緊鄰封口機與雪克機，縮短動線', topColor: '#fde68a', frontColor: '#f59e0b', sideColor: '#b45309', height: 28 },
       { id: 'boba_warmer', name: '黑糖珍珠保溫鍋', price: 12000, icon: '🍲', desc: '製作珍珠類飲品必備保溫設備', topColor: '#78350f', frontColor: '#451a03', sideColor: '#290f02', height: 24 },
-      { id: 'sink', name: '不鏽鋼雙槽洗滌槽', price: 16000, icon: '🚰', desc: '必須緊鄰右側水源管線區清洗器具', topColor: '#cbd5e1', frontColor: '#94a3b8', sideColor: '#475569', height: 26 },
-      { id: 'fridge', name: '雙門冷藏工作台冰箱', price: 38000, icon: '❄️', desc: '保存鮮奶、水果與配料，可兼作備料台', topColor: '#f1f5f9', frontColor: '#cbd5e1', sideColor: '#94a3b8', height: 32 },
+      { id: 'sink', name: '不鏽鋼雙槽洗滌槽', price: 16000, icon: '🚰', desc: '必須緊鄰水源管線區清洗器具', topColor: '#cbd5e1', frontColor: '#94a3b8', sideColor: '#475569', height: 26 },
+      { id: 'fridge', name: '雙門冷藏工作台冰箱', price: 38000, icon: '❄️', desc: '保存鮮奶、水果與配料，兼作備料台', topColor: '#f1f5f9', frontColor: '#cbd5e1', sideColor: '#94a3b8', height: 32 },
       { id: 'shaker', name: '雙杯自動雪克搖搖機', price: 22000, icon: '🥤', desc: '手搖茶飲均勻融合茶香與冰塊', topColor: '#fed7aa', frontColor: '#fb923c', sideColor: '#c2410c', height: 28 },
       { id: 'prep_table', name: '不鏽鋼備料工作台', price: 14000, icon: '🔪', desc: '提供寬敞切果、裝杯與備料空間', topColor: '#e5e7eb', frontColor: '#9ca3af', sideColor: '#6b7280', height: 25 }
     ];
 
-    // 預設飲品庫
     let DRINKS_DATA = [
       { id: 'd1', name: '招牌黑糖珍珠鮮奶茶', category: '醇厚鮮奶', price: 65, cost: 22, req: ['brewer', 'boba_warmer', 'fridge', 'sealer'], popular: true, selected: true, isCustom: false, cupColor: '#c68b59', hasBoba: true },
       { id: 'd2', name: '翡翠鮮榨檸檬綠', category: '鮮果特調', price: 60, cost: 19, req: ['brewer', 'ice_maker', 'fridge', 'shaker'], popular: true, selected: true, isCustom: false, cupColor: '#d9ed92', hasBoba: false },
@@ -649,22 +714,70 @@
       { id: 'd8', name: '滿杯紅柚綠茶', category: '鮮果特調', price: 75, cost: 26, req: ['brewer', 'ice_maker', 'fridge', 'shaker'], popular: true, selected: false, isCustom: false, cupColor: '#f28482', hasBoba: false }
     ];
 
-    // 狀態管理
     let shopName = '山嵐手作茶研所';
+    let currentShape = 'rectangle';
     let selectedEquipId = 'pos';
-    // 6x5 = 30格，每格 null 或 { equipId, rotation: 0|90|180|270 }
-    let floorGridState = Array(30).fill(null);
+    let floorGridState = [];
     let viewMode = '3d';
     let camRotX = 54;
     let camRotZ = -28;
 
-    // ==================== 2. 初始化與通用工具 ====================
+    // ==================== 2. 初始化與店型切換 ====================
     window.onload = function () {
       renderEquipmentList();
-      applyRecommendedLayout(); // 預設載入一組漂亮好上手的 3D 配置，玩家可隨時修改
+      changeShopShape('rectangle');
       renderDrinkCatalog();
-      updateAllStats();
     };
+
+    function changeShopShape(shapeKey) {
+      currentShape = shapeKey;
+      const cfg = SHAPE_CONFIGS[shapeKey];
+
+      // 更新店型按鈕樣式
+      ['rectangle', 'square', 'circle'].forEach(k => {
+        const btn = document.getElementById(`shape-btn-${k}`);
+        if (k === shapeKey) {
+          btn.className = 'p-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 flex flex-col items-center gap-1 transition shadow-sm';
+        } else {
+          btn.className = 'p-2 rounded-xl border-2 border-stone-200 hover:border-amber-300 bg-white text-stone-700 flex flex-col items-center gap-1 transition';
+        }
+      });
+
+      document.getElementById('shape-badge').textContent = cfg.badge;
+
+      // 調整 3D 場景尺寸與圓形樣式
+      const scene = document.getElementById('iso-scene');
+      const base = document.getElementById('iso-floor-base');
+      scene.style.width = `${cfg.width}px`;
+      scene.style.height = `${cfg.height}px`;
+
+      if (cfg.isCircle) {
+        base.classList.add('shape-circle');
+      } else {
+        base.classList.remove('shape-circle');
+      }
+
+      // 更新分區圖例說明
+      const legendEl = document.getElementById('zone-legend');
+      if (cfg.isCircle) {
+        legendEl.innerHTML = `
+          <div class="font-black text-stone-800">圓形中島空間分區：</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block"></span> 前弧區：點餐/取餐吧台</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-200 border border-sky-400 inline-block"></span> 中央水島：進排水管線區</div>
+          <div class="text-stone-500 pt-0.5">💡 點擊已放設備可「旋轉朝向」，雙擊拆除退費</div>
+        `;
+      } else {
+        legendEl.innerHTML = `
+          <div class="font-black text-stone-800">${cfg.name}空間分區：</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block"></span> 前排：點餐/取餐吧台區</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-200 border border-sky-400 inline-block"></span> 右側：給排水管線區</div>
+          <div class="text-stone-500 pt-0.5">💡 點擊已放設備可「旋轉朝向」，雙擊拆除退費</div>
+        `;
+      }
+
+      // 自動套用該店型的顧問推薦配置
+      applyRecommendedLayout();
+    }
 
     function updateShopName(val) {
       shopName = val.trim() || '山嵐手作茶研所';
@@ -706,17 +819,17 @@
           <div draggable="true"
                ondragstart="handleDragStart(event, '${eq.id}')"
                onclick="selectEquipment('${eq.id}')"
-               class="p-3 rounded-xl border-2 cursor-pointer transition flex items-center justify-between gap-2 ${
+               class="p-2.5 rounded-xl border-2 cursor-pointer transition flex items-center justify-between gap-2 ${
                  isSelected ? 'border-amber-500 bg-amber-50/90 shadow-sm' : 'border-stone-200 hover:border-amber-300 bg-white'
                }">
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow-inner border border-black/10"
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-lg shadow-inner border border-black/10"
                    style="background:${eq.topColor}">
                 ${eq.icon}
               </div>
               <div>
-                <div class="font-black text-sm text-stone-800">${eq.name}</div>
-                <div class="text-[11px] text-stone-500 leading-tight">${eq.desc}</div>
+                <div class="font-black text-xs text-stone-800">${eq.name}</div>
+                <div class="text-[10px] text-stone-500 leading-tight">${eq.desc}</div>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -745,9 +858,13 @@
     }
 
     function handleCellClick(idx) {
+      const cfg = SHAPE_CONFIGS[currentShape];
+      const r = Math.floor(idx / cfg.cols);
+      const c = idx % cfg.cols;
+      if (!cfg.isValidCell(r, c)) return;
+
       const existing = floorGridState[idx];
       if (existing) {
-        // 點擊已放置設備 -> 順時針旋轉90度
         existing.rotation = (existing.rotation + 90) % 360;
         renderFloorGrid();
       } else if (selectedEquipId) {
@@ -764,6 +881,11 @@
     }
 
     function placeEquipmentAt(idx, eqId) {
+      const cfg = SHAPE_CONFIGS[currentShape];
+      const r = Math.floor(idx / cfg.cols);
+      const c = idx % cfg.cols;
+      if (!cfg.isValidCell(r, c)) return;
+
       const eq = EQUIPMENT_CATALOG.find(item => item.id === eqId);
       if (!eq) return;
       const currentSpent = calculateEquipmentCost();
@@ -781,18 +903,32 @@
     }
 
     function renderFloorGrid() {
+      const cfg = SHAPE_CONFIGS[currentShape];
       const grid = document.getElementById('floor-grid');
-      let html = '';
-      for (let i = 0; i < 30; i++) {
-        const row = Math.floor(i / 6); // 0..4 (row 4 為最前排點餐吧台區)
-        const col = i % 6;             // 0..5 (col 5 為右側水源管線區)
-        const isCounterZone = row === 4;
-        const isWaterZone = col === 5;
+      grid.style.display = 'grid';
+      grid.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${cfg.rows}, minmax(0, 1fr))`;
 
-        let cellBg = 'bg-amber-50/40';
-        if (isCounterZone && isWaterZone) cellBg = 'bg-teal-100/60';
-        else if (isCounterZone) cellBg = 'bg-amber-200/55';
-        else if (isWaterZone) cellBg = 'bg-sky-100/70';
+      const totalCells = cfg.rows * cfg.cols;
+      let html = '';
+
+      for (let i = 0; i < totalCells; i++) {
+        const r = Math.floor(i / cfg.cols);
+        const c = i % cfg.cols;
+        const valid = cfg.isValidCell(r, c);
+
+        if (!valid) {
+          html += `<div class="grid-cell pointer-events-none opacity-0"></div>`;
+          continue;
+        }
+
+        const isFront = cfg.isFrontZone(r, c);
+        const isWater = cfg.isWaterZone(r, c);
+
+        let cellBg = 'bg-amber-50/45';
+        if (isFront && isWater) cellBg = 'bg-teal-100/65';
+        else if (isFront) cellBg = 'bg-amber-200/60';
+        else if (isWater) cellBg = 'bg-sky-100/75';
 
         const cellData = floorGridState[i];
         let cubeHtml = '';
@@ -807,8 +943,8 @@
               <div class="cube-side" style="width:${eq.height}px; background:${eq.sideColor};"></div>
               <div class="cube-top" style="transform: translateZ(${eq.height}px); background:${eq.topColor};">
                 <div class="facing-arrow" title="設備正面朝向"></div>
-                <span class="text-xl leading-none drop-shadow">${eq.icon}</span>
-                <span class="text-[9px] font-black text-stone-900 bg-white/80 px-1 rounded mt-0.5 truncate max-w-[66px]">${eq.name.slice(0,5)}</span>
+                <span class="text-lg leading-none drop-shadow">${eq.icon}</span>
+                <span class="text-[9px] font-black text-stone-900 bg-white/80 px-1 rounded mt-0.5 truncate max-w-[60px]">${eq.name.slice(0,5)}</span>
               </div>
             </div>
           `;
@@ -820,9 +956,9 @@
                ondragover="event.preventDefault()"
                ondrop="handleDropOnCell(event, ${i})"
                title="${cellData ? '點擊旋轉朝向 • 雙擊拆除退費' : '點擊或拖曳設備至此處放置'}"
-               class="grid-cell border border-stone-400/35 cursor-pointer flex items-center justify-center ${cellBg}">
-            ${!cellData && isCounterZone ? '<span class="text-[9px] text-amber-800/45 font-bold pointer-events-none">前吧台</span>' : ''}
-            ${!cellData && isWaterZone && !isCounterZone ? '<span class="text-[9px] text-sky-800/45 font-bold pointer-events-none">水源區</span>' : ''}
+               class="grid-cell valid-cell border border-stone-400/35 cursor-pointer flex items-center justify-center ${cellBg} ${cfg.isCircle ? 'rounded-xl' : ''}">
+            ${!cellData && isFront ? '<span class="text-[9px] text-amber-800/50 font-bold pointer-events-none">前吧台</span>' : ''}
+            ${!cellData && isWater && !isFront ? '<span class="text-[9px] text-sky-800/50 font-bold pointer-events-none">水源區</span>' : ''}
             ${cubeHtml}
           </div>
         `;
@@ -867,29 +1003,64 @@
     }
 
     function clearFloorPlan() {
-      floorGridState = Array(30).fill(null);
+      const cfg = SHAPE_CONFIGS[currentShape];
+      floorGridState = Array(cfg.rows * cfg.cols).fill(null);
       renderFloorGrid();
       updateAllStats();
     }
 
     function applyRecommendedLayout() {
-      floorGridState = Array(30).fill(null);
-      // 黃金動線配置（6x5 網格）
-      const preset = [
-        { idx: 24, equipId: 'pos', rotation: 180 },         // 前排左：POS收銀
-        { idx: 26, equipId: 'sealer', rotation: 180 },      // 前排中：全自動封口機
-        { idx: 27, equipId: 'fructose', rotation: 180 },    // 前排中右：果糖定量機
-        { idx: 14, equipId: 'shaker', rotation: 0 },        // 中排：雪克搖搖機
-        { idx: 15, equipId: 'prep_table', rotation: 0 },    // 中排：備料工作台
-        { idx: 17, equipId: 'sink', rotation: 270 },        // 右側水源區：雙槽洗滌槽
-        { idx: 11, equipId: 'ice_maker', rotation: 270 },   // 右側水源區：大型製冰機
-        { idx: 7,  equipId: 'brewer', rotation: 0 },        // 後排：智能萃茶機
-        { idx: 8,  equipId: 'boba_warmer', rotation: 0 },   // 後排：黑糖珍珠保溫鍋
-        { idx: 6,  equipId: 'fridge', rotation: 0 }         // 後排左：雙門冷藏冰箱
-      ];
+      const cfg = SHAPE_CONFIGS[currentShape];
+      floorGridState = Array(cfg.rows * cfg.cols).fill(null);
+
+      let preset = [];
+      if (currentShape === 'rectangle') {
+        preset = [
+          { r: 4, c: 0, equipId: 'pos', rotation: 180 },
+          { r: 4, c: 2, equipId: 'sealer', rotation: 180 },
+          { r: 4, c: 3, equipId: 'fructose', rotation: 180 },
+          { r: 2, c: 2, equipId: 'shaker', rotation: 0 },
+          { r: 2, c: 3, equipId: 'prep_table', rotation: 0 },
+          { r: 2, c: 5, equipId: 'sink', rotation: 270 },
+          { r: 1, c: 5, equipId: 'ice_maker', rotation: 270 },
+          { r: 1, c: 1, equipId: 'brewer', rotation: 0 },
+          { r: 1, c: 2, equipId: 'boba_warmer', rotation: 0 },
+          { r: 1, c: 0, equipId: 'fridge', rotation: 0 }
+        ];
+      } else if (currentShape === 'square') {
+        preset = [
+          { r: 4, c: 0, equipId: 'pos', rotation: 180 },
+          { r: 4, c: 2, equipId: 'sealer', rotation: 180 },
+          { r: 4, c: 3, equipId: 'fructose', rotation: 180 },
+          { r: 2, c: 2, equipId: 'shaker', rotation: 0 },
+          { r: 2, c: 4, equipId: 'sink', rotation: 270 },
+          { r: 1, c: 4, equipId: 'ice_maker', rotation: 270 },
+          { r: 0, c: 1, equipId: 'brewer', rotation: 0 },
+          { r: 0, c: 2, equipId: 'boba_warmer', rotation: 0 },
+          { r: 0, c: 0, equipId: 'fridge', rotation: 0 }
+        ];
+      } else if (currentShape === 'circle') {
+        // 圓形中島專屬環形配置
+        preset = [
+          { r: 5, c: 2, equipId: 'pos', rotation: 180 },
+          { r: 5, c: 3, equipId: 'sealer', rotation: 180 },
+          { r: 4, c: 4, equipId: 'fructose', rotation: 225 },
+          { r: 4, c: 1, equipId: 'shaker', rotation: 135 },
+          { r: 2, c: 2, equipId: 'sink', rotation: 0 },
+          { r: 2, c: 3, equipId: 'ice_maker', rotation: 0 },
+          { r: 1, c: 1, equipId: 'fridge', rotation: 45 },
+          { r: 0, c: 2, equipId: 'brewer', rotation: 0 },
+          { r: 0, c: 3, equipId: 'boba_warmer', rotation: 0 }
+        ];
+      }
+
       preset.forEach(p => {
-        floorGridState[p.idx] = { equipId: p.equipId, rotation: p.rotation };
+        const idx = p.r * cfg.cols + p.c;
+        if (cfg.isValidCell(p.r, p.c)) {
+          floorGridState[idx] = { equipId: p.equipId, rotation: p.rotation };
+        }
       });
+
       renderFloorGrid();
       updateAllStats();
     }
@@ -904,7 +1075,8 @@
     }
 
     function evaluateLayout() {
-      const placed = floorGridState.map((cell, idx) => cell ? { ...cell, idx } : null).filter(Boolean);
+      const cfg = SHAPE_CONFIGS[currentShape];
+      const placed = floorGridState.map((cell, idx) => cell ? { ...cell, idx, r: Math.floor(idx / cfg.cols), c: idx % cfg.cols } : null).filter(Boolean);
       const ids = new Set(placed.map(p => p.equipId));
       let score = 0;
       const tips = [];
@@ -913,36 +1085,32 @@
         return { score: 0, grade: '尚未配置設備', tips: ['請點擊左側設備並擺放到 3D 地板上開始規劃吧台空間。'] };
       }
 
-      // 1. 核心設備齊全度 (最高45分)
       const coreList = ['pos', 'brewer', 'sealer', 'ice_maker', 'fridge'];
       coreList.forEach(c => { if (ids.has(c)) score += 9; });
-      if (!ids.has('pos')) tips.push('建議在「前排櫃檯區」擺放 POS 收銀機以利顧客點餐。');
+      if (!ids.has('pos')) tips.push('建議在「前場點餐吧台區」擺放 POS 收銀機以利顧客點餐。');
       if (!ids.has('sealer')) tips.push('缺少全自動封口機，外帶手搖飲將無法封杯。');
       if (!ids.has('brewer')) tips.push('缺少智能萃茶機，無法現萃基底茶湯。');
 
-      // 2. 前場櫃檯動線檢查 (row === 4)
-      const frontEquipment = placed.filter(p => Math.floor(p.idx / 6) === 4 && ['pos', 'sealer'].includes(p.equipId));
+      const frontEquipment = placed.filter(p => cfg.isFrontZone(p.r, p.c) && ['pos', 'sealer'].includes(p.equipId));
       if (frontEquipment.length >= 2) {
         score += 20;
-        tips.push('✓ POS 收銀與封口機皆位於前排吧台，點餐到出杯動線極順暢！');
+        tips.push(`✓ POS 收銀與封口機皆位於${cfg.name}前場吧台，點餐到出杯動線極順暢！`);
       } else {
-        tips.push('將 POS 收銀機與封口機擺在最前排（橘色區域），可大幅縮短出杯距離。');
+        tips.push('將 POS 收銀機與封口機擺在前場橘色區域，可大幅縮短出杯距離。');
       }
 
-      // 3. 水源管線區貼合度 (col === 5)
-      const waterEquipment = placed.filter(p => (p.idx % 6) === 5 && ['sink', 'ice_maker'].includes(p.equipId));
+      const waterEquipment = placed.filter(p => cfg.isWaterZone(p.r, p.c) && ['sink', 'ice_maker'].includes(p.equipId));
       if (waterEquipment.length >= 1) {
         score += 20;
-        tips.push('✓ 洗滌槽 / 製冰機緊鄰右側藍色水源管線區，給排水施工最省成本！');
+        tips.push('✓ 洗滌槽 / 製冰機緊鄰藍色水源管線區，給排水施工最省成本！');
       } else if (ids.has('sink') || ids.has('ice_maker')) {
-        tips.push('建議將「雙槽洗滌槽」或「製冰機」移至最右側藍色水源區，方便接水排水。');
+        tips.push('建議將「雙槽洗滌槽」或「製冰機」移至藍色水源區，方便接水排水。');
       }
 
-      // 4. 封口機與果糖機鄰近加分
       const sealerObj = placed.find(p => p.equipId === 'sealer');
       const fructoseObj = placed.find(p => p.equipId === 'fructose');
       if (sealerObj && fructoseObj) {
-        const dist = Math.abs(Math.floor(sealerObj.idx / 6) - Math.floor(fructoseObj.idx / 6)) + Math.abs((sealerObj.idx % 6) - (fructoseObj.idx % 6));
+        const dist = Math.abs(sealerObj.r - fructoseObj.r) + Math.abs(sealerObj.c - fructoseObj.c);
         if (dist <= 2) {
           score += 15;
           tips.push('✓ 果糖定量機與封口機距離極近，調甜度與封杯一氣呵成。');
@@ -1113,9 +1281,10 @@
 
     // ==================== 6. 第三步：3D開店全景圖 × 精品菜單海報 ====================
     function renderFinalShowcase() {
+      const cfg = SHAPE_CONFIGS[currentShape];
       updateShopName(document.getElementById('shop-name-input').value);
+      document.getElementById('blueprint-shape-desc').textContent = `${cfg.name}（${cfg.badge}） • 3D 等角透視軸測圖`;
 
-      // 1. 渲染左側精品菜單海報
       const selectedDrinks = DRINKS_DATA.filter(d => d.selected);
       const menuListEl = document.getElementById('poster-menu-list');
 
@@ -1143,7 +1312,6 @@
         `).join('');
       }
 
-      // 2. 複製第一步的 3D 場景至右側開店全景舞台
       const sourceScene = document.getElementById('iso-scene').cloneNode(true);
       sourceScene.id = 'cloned-iso-scene';
       sourceScene.classList.remove('is-2d');
@@ -1154,14 +1322,13 @@
       stage.innerHTML = '';
       stage.appendChild(sourceScene);
 
-      // 3. 更新底部數據摘要
       const cost = calculateEquipmentCost();
       const left = INITIAL_BUDGET - cost;
       const placedCount = floorGridState.filter(Boolean).length;
       const evalRes = evaluateLayout();
 
       document.getElementById('blueprint-grade-badge').textContent = `動線評級：${evalRes.grade}`;
-      document.getElementById('stat-equip-count').textContent = `${placedCount} 台`;
+      document.getElementById('stat-equip-count').textContent = `${cfg.name.replace('門市','')} • ${placedCount} 台`;
       document.getElementById('stat-equip-cost').textContent = `$${cost.toLocaleString()}`;
       document.getElementById('stat-cash-left').textContent = `$${left.toLocaleString()}`;
       document.getElementById('stat-menu-count').textContent = `${selectedDrinks.length} 款`;
@@ -1174,14 +1341,16 @@
     }
 
     function copyOpeningPlanText() {
+      const cfg = SHAPE_CONFIGS[currentShape];
       const selectedDrinks = DRINKS_DATA.filter(d => d.selected);
       const placedEquips = floorGridState
-        .map((c, idx) => c ? `(${Math.floor(idx/6)+1}排${(idx%6)+1}列) ${EQUIPMENT_CATALOG.find(e => e.id === c.equipId)?.name}` : null)
+        .map((c, idx) => c ? `(${Math.floor(idx/cfg.cols)+1}排${(idx%cfg.cols)+1}列) ${EQUIPMENT_CATALOG.find(e => e.id === c.equipId)?.name}` : null)
         .filter(Boolean);
       const cost = calculateEquipmentCost();
 
       const text = [
         `【${shopName} — 3D 飲料店創業籌備企劃書】`,
+        `■ 店面格局：${cfg.name}（${cfg.badge}）`,
         `■ 設備採購總額：$${cost.toLocaleString()}（預留週轉金：$${(INITIAL_BUDGET - cost).toLocaleString()}）`,
         `■ 吧台動線評級：${evaluateLayout().grade}`,
         ``,
